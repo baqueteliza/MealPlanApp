@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meal Pre-Game</title>
+<style>
+  :root{
+    /* Palette: sage #8ead7f (primary), navy #205375, orange #ff914d */
+    --bg:#f3f7f0; --card:#ffffff; --ink:#205375; --muted:#5f7a8c; --line:#d9e5d0;
+    --accent:#8ead7f; --accent-d:#7a9c6b; --on-accent:#10344b; --orange:#ff914d;
+    --green:#4d7a3b; --green-bg:#e3eedb; --amber:#b2571a; --amber-bg:#ffe8d6;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#11202b; --card:#183041; --ink:#e8f1f5; --muted:#9db3c2; --line:#2a4659; --green:#a9cc97; --green-bg:#223c2c; --amber:#ff914d; --amber-bg:#3d2a1c}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .logo{font-size:34px}
+  h1{margin:0;font-size:26px;letter-spacing:-.5px}
+  header p{margin:0;color:var(--muted);font-size:14px}
+  nav{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:18px;position:sticky;top:8px;z-index:5}
+  nav button{flex:1;border:0;background:none;color:var(--muted);padding:10px 6px;border-radius:10px;font:600 14px inherit;cursor:pointer}
+  nav button.on{background:var(--accent);color:var(--on-accent)}
+  nav .badge{background:var(--orange);color:#4a2100;border-radius:10px;padding:1px 7px;margin-left:4px;font-size:12px}
+  .panel{display:none}.panel.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+  h2{margin:0 0 4px;font-size:19px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  input[type=text]{flex:1;min-width:160px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+  button.btn{border:0;background:var(--accent);color:var(--on-accent);padding:10px 16px;border-radius:10px;font:600 14px inherit;cursor:pointer}
+  button.btn:hover{background:var(--accent-d)}
+  button.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+  button.ghost:hover{background:var(--bg)}
+  button.btn:disabled{opacity:.45;cursor:default}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:5px 6px 5px 12px;font-size:14px}
+  .chip button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:0 4px}
+  .chip.sel{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600;padding:7px 14px;cursor:pointer;user-select:none}
+  .chip.pick{padding:7px 14px;cursor:pointer;user-select:none}
+  .status{font-size:13px;margin-top:10px;color:var(--muted)}
+  .status.dirty{color:var(--amber)}
+  .status.ok{color:var(--green)}
+  .quick{margin-top:10px;font-size:13px;color:var(--muted)}
+  .quick a{cursor:pointer;color:var(--green);margin-right:10px;text-decoration:underline}
+  .recipe{display:flex;gap:14px}
+  .emoji{font-size:38px;width:62px;height:62px;border-radius:14px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none}
+  .rbody{flex:1;min-width:0}
+  .rtitle{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .rtitle h3{margin:0;font-size:17px}
+  .meta{font-size:13px;color:var(--muted);margin:2px 0 8px}
+  .tag{display:inline-block;font-size:11.5px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin-right:4px;text-transform:uppercase;letter-spacing:.3px;color:var(--muted)}
+  .pill{font-size:12.5px;font-weight:700;border-radius:20px;padding:3px 10px;white-space:nowrap}
+  .pill.full{background:var(--green-bg);color:var(--green)}
+  .pill.part{background:var(--amber-bg);color:var(--amber)}
+  .have{color:var(--green);font-size:14px}
+  .miss{color:var(--amber);font-size:14px}
+  .bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 8px}
+  .bar i{display:block;height:100%;background:var(--accent)}
+  .links{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .links a{font-size:13px;text-decoration:none;color:var(--ink);border:1px solid var(--line);padding:5px 10px;border-radius:8px}
+  .links a:hover{background:var(--bg)}
+  .empty{text-align:center;color:var(--muted);padding:26px 10px}
+  .shop li{list-style:none;padding:8px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .shop{padding:0;margin:0}
+  .shop li:last-child{border:0}
+  .shop .src{color:var(--muted);font-size:12.5px;margin-left:auto}
+  .toggle{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:12px;color:var(--muted)}
+  .note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:24px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:24px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+  .toast.show{opacity:1}
+  @media(max-width:520px){.emoji{width:48px;height:48px;font-size:28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🥘</div>
+    <div><h1>Meal Pre-Game</h1><p>Plan the meal before you're hungry. Cook from what you already have.</p></div>
+  </header>
+
+  <nav id="nav">
+    <button data-tab="pantry" class="on">1 · Pantry</button>
+    <button data-tab="find">2 · Find recipes</button>
+    <button data-tab="saved">3 · Saved<span class="badge" id="savedCount">0</span></button>
+  </nav>
+
+  <!-- PANTRY -->
+  <section class="panel on" id="pantry">
+    <div class="card">
+      <h2>What's in your pantry?</h2>
+      <p class="sub">Add groceries one at a time (or comma-separated), then save your list.</p>
+      <form class="row" id="addForm">
+        <input type="text" id="addInput" list="suggest" placeholder="e.g. eggs, rice, chicken breast…" autocomplete="off">
+        <button class="btn" type="submit">Add</button>
+      </form>
+      <datalist id="suggest"></datalist>
+      <div class="chips" id="pantryChips"></div>
+      <div class="quick" id="quickAdd"></div>
+      <label class="toggle"><input type="checkbox" id="staples" checked> Assume I always have salt, pepper, water &amp; cooking oil</label>
+      <div class="row" style="margin-top:14px;align-items:center">
+        <button class="btn" id="savePantry">💾 Save pantry list</button>
+        <button class="btn ghost" id="clearPantry">Clear</button>
+        <button class="btn ghost" id="toFind">Find recipes →</button>
+      </div>
+      <div class="status" id="pantryStatus"></div>
+    </div>
+  </section>
+
+  <!-- FIND -->
+  <section class="panel" id="find">
+    <div class="card">
+      <h2>What are you in the mood for?</h2>
+      <p class="sub">Pick one or more. Recipes are ranked by how much of them your pantry covers.</p>
+      <div class="chips" id="filters" style="margin-top:0"></div>
+      <div class="status" id="searchLine"></div>
+      <div class="links" id="liveSearch"></div>
+    </div>
+    <div id="results"></div>
+  </section>
+
+  <!-- SAVED -->
+  <section class="panel" id="saved">
+    <div class="card">
+      <h2>Saved recipes</h2>
+      <p class="sub">Checked against your <b>current</b> pantry every time you open this tab.</p>
+      <div id="savedList"></div>
+    </div>
+    <div class="card">
+      <h2>🛒 Shopping list</h2>
+      <p class="sub">Everything missing across your saved recipes. Tick items as you buy them to move them into your pantry.</p>
+      <ul class="shop" id="shopList"></ul>
+    </div>
+  </section>
+
+  <div class="note">Prototype: recipe library is a built-in sample. "Find online" buttons open live searches on the web, YouTube &amp; TikTok. Data stays in this browser (localStorage).</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Sample recipe library ---------- */
+// tags: protein, breakfast, quick, trending, veg, dinner
+const RECIPES = [
+ {id:1,e:"🍳",t:"Veggie Scramble Breakfast Burrito",min:15,tags:["breakfast","quick","protein"],type:"Video",ing:["eggs","tortilla","bell pepper","onion","cheese"]},
+ {id:2,e:"🥞",t:"Fluffy Banana Pancakes",min:20,tags:["breakfast","veg"],type:"Website",ing:["flour","milk","eggs","banana","baking powder","sugar"]},
+ {id:3,e:"🥣",t:"Overnight Oats with Berries",min:5,tags:["breakfast","quick","veg"],type:"Website",ing:["oats","milk","yogurt","honey","berries"]},
+ {id:4,e:"🍗",t:"Garlic Butter Chicken Bites",min:20,tags:["protein","quick","trending","dinner"],type:"Video",ing:["chicken breast","butter","garlic","parsley","lemon"]},
+ {id:5,e:"🥗",t:"Greek Chicken Rice Bowl",min:30,tags:["protein","dinner"],type:"Website",ing:["chicken breast","rice","cucumber","tomato","feta","yogurt","lemon"]},
+ {id:6,e:"🍝",t:"One-Pot Garlic Parmesan Pasta",min:20,tags:["quick","trending","dinner","veg"],type:"Video",ing:["pasta","garlic","parmesan","milk","butter","spinach"]},
+ {id:7,e:"🌮",t:"Crispy Black Bean Tacos",min:20,tags:["quick","veg","protein","dinner"],type:"Website",ing:["black beans","tortilla","avocado","salsa","cheese","lime"]},
+ {id:8,e:"🍚",t:"Egg Fried Rice",min:15,tags:["quick","dinner","protein"],type:"Video",ing:["rice","eggs","soy sauce","green onion","peas","garlic"]},
+ {id:9,e:"🥑",t:"Avocado Egg Toast",min:8,tags:["breakfast","quick","veg","trending"],type:"Video",ing:["bread","avocado","eggs","chili flakes","lemon"]},
+ {id:10,e:"🍲",t:"Chickpea Spinach Curry",min:30,tags:["veg","protein","dinner"],type:"Website",ing:["chickpeas","spinach","coconut milk","onion","garlic","curry powder","tomato"]},
+ {id:11,e:"🐟",t:"Sheet-Pan Salmon & Broccoli",min:25,tags:["protein","dinner"],type:"Website",ing:["salmon","broccoli","lemon","garlic","honey","soy sauce"]},
+ {id:12,e:"🥪",t:"Tuna Melt Sandwich",min:10,tags:["quick","protein"],type:"Website",ing:["tuna","bread","cheese","mayo","onion"]},
+ {id:13,e:"🍜",t:"Viral Cottage Cheese Protein Pasta",min:20,tags:["protein","trending","dinner"],type:"Video",ing:["pasta","cottage cheese","parmesan","garlic","spinach"]},
+ {id:14,e:"🧀",t:"Baked Feta Tomato Pasta",min:35,tags:["trending","veg","dinner"],type:"Video",ing:["feta","cherry tomatoes","pasta","garlic","basil"]},
+ {id:15,e:"🥚",t:"Protein Egg Muffins",min:25,tags:["breakfast","protein","trending"],type:"Video",ing:["eggs","spinach","cheese","bell pepper","onion"]},
+ {id:16,e:"🍌",t:"Peanut Butter Banana Smoothie",min:5,tags:["breakfast","quick","protein","veg"],type:"Website",ing:["banana","peanut butter","milk","oats","honey"]},
+ {id:17,e:"🥔",t:"Loaded Sweet Potato with Black Beans",min:35,tags:["veg","protein","dinner"],type:"Website",ing:["sweet potato","black beans","avocado","salsa","cheese","lime"]},
+ {id:18,e:"🍛",t:"Turkey & Veggie Stir-Fry",min:20,tags:["protein","quick","dinner"],type:"Video",ing:["ground turkey","broccoli","bell pepper","soy sauce","garlic","ginger","rice"]},
+ {id:19,e:"🍅",t:"Shakshuka",min:30,tags:["breakfast","veg","protein"],type:"Website",ing:["eggs","canned tomatoes","onion","bell pepper","garlic","cumin","bread"]},
+ {id:20,e:"🍞",t:"Cinnamon French Toast",min:15,tags:["breakfast","veg","quick"],type:"Website",ing:["bread","eggs","milk","cinnamon","sugar","butter"]},
+ {id:21,e:"🥬",t:"Chicken Caesar Wraps",min:15,tags:["quick","protein","trending"],type:"Video",ing:["chicken breast","tortilla","lettuce","parmesan","caesar dressing"]},
+ {id:22,e:"🍄",t:"Creamy Mushroom Risotto",min:40,tags:["veg","dinner"],type:"Website",ing:["rice","mushrooms","onion","parmesan","butter","vegetable broth"]},
+ {id:23,e:"🍤",t:"Garlic Shrimp & Rice",min:20,tags:["protein","quick","dinner"],type:"Video",ing:["shrimp","rice","garlic","butter","lemon","parsley"]},
+ {id:24,e:"🥣",t:"Greek Yogurt Parfait",min:5,tags:["breakfast","quick","protein","veg"],type:"Website",ing:["yogurt","berries","honey","oats"]}
+];
+const FILTERS = [
+ ["protein","💪 High-protein"],["breakfast","🌅 Breakfast"],["quick","⚡ Quick (≤20 min)"],
+ ["trending","🔥 Trending"],["veg","🥦 Vegetarian"],["dinner","🌙 Dinner"]
+];
+const STAPLES = ["salt","pepper","black pepper","water","oil","olive oil","cooking oil","vegetable oil"];
+const QUICK = ["eggs","milk","bread","butter","rice","pasta","chicken breast","onion","garlic","tomato","cheese","spinach","yogurt","oats","banana"];
+
+/* ---------- State ---------- */
+const KEY = "mealPregame.v1";
+let S = load();
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d) return d; }catch(e){}
+  return {pantry:[], saved:[], staples:true, bought:[]};
+}
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+let draft = [...S.pantry];       // editable pantry (saved on button press)
+let filters = new Set();
+let draftStaples = S.staples;
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s.toLowerCase().trim().replace(/[^a-z\s]/g,"").replace(/\s+/g," ").replace(/(es|s)$/,"");
+function has(pantry, ing, staples){
+  const n = norm(ing);
+  if(staples && STAPLES.some(x => norm(x) === n)) return true;
+  return pantry.some(p => { const q = norm(p); return q.length>2 && n.length>2 && (q===n || q.includes(n) || n.includes(q)); });
+}
+function analyze(r){
+  const p = S.pantry;
+  const have = r.ing.filter(i => has(p,i,S.staples));
+  const miss = r.ing.filter(i => !has(p,i,S.staples));
+  return {have, miss, pct: Math.round(have.length/r.ing.length*100)};
+}
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("show"),1800); }
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ---------- Tabs ---------- */
+function go(tab){
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab===tab));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id===tab));
+  if(tab==="find") renderFind();
+  if(tab==="saved") renderSaved();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("nav").addEventListener("click", e => { const b=e.target.closest("button"); if(b) go(b.dataset.tab); });
+
+/* ---------- Pantry ---------- */
+function dirty(){ return JSON.stringify(draft)!==JSON.stringify(S.pantry) || draftStaples!==S.staples; }
+function renderPantry(){
+  $("pantryChips").innerHTML = draft.length
+    ? draft.map((x,i)=>`<span class="chip">${esc(x)}<button data-rm="${i}" aria-label="Remove ${esc(x)}">×</button></span>`).join("")
+    : `<span class="sub" style="margin:0">Nothing yet — add your first item above.</span>`;
+  const sug = QUICK.filter(q => !draft.some(d=>norm(d)===norm(q)));
+  $("quickAdd").innerHTML = sug.length ? "Quick add: "+sug.map(q=>`<a data-q="${esc(q)}">+ ${esc(q)}</a>`).join("") : "";
+  const st = $("pantryStatus");
+  if(dirty()){ st.textContent="Unsaved changes — press “Save pantry list”."; st.className="status dirty"; }
+  else if(S.pantry.length){ st.textContent=`✓ Saved (${S.pantry.length} items)`; st.className="status ok"; }
+  else { st.textContent=""; st.className="status"; }
+  $("staples").checked = draftStaples;
+}
+function addItems(str){
+  str.split(",").map(s=>s.trim()).filter(Boolean).forEach(it=>{
+    if(!draft.some(d=>norm(d)===norm(it))) draft.push(it.toLowerCase());
+  });
+  renderPantry();
+}
+$("addForm").addEventListener("submit", e => { e.preventDefault(); addItems($("addInput").value); $("addInput").value=""; $("addInput").focus(); });
+$("pantryChips").addEventListener("click", e => { const b=e.target.closest("[data-rm]"); if(b){ draft.splice(+b.dataset.rm,1); renderPantry(); }});
+$("quickAdd").addEventListener("click", e => { const a=e.target.closest("[data-q]"); if(a) addItems(a.dataset.q); });
+$("staples").addEventListener("change", e => { draftStaples=e.target.checked; renderPantry(); });
+$("savePantry").addEventListener("click", () => {
+  S.pantry=[...draft]; S.staples=draftStaples; persist(); renderPantry(); updateBadge();
+  toast("Pantry saved ✓");
+});
+$("clearPantry").addEventListener("click", () => { draft=[]; renderPantry(); });
+$("toFind").addEventListener("click", () => {
+  if(dirty()){ S.pantry=[...draft]; S.staples=draftStaples; persist(); toast("Pantry saved ✓"); }
+  go("find");
+});
+$("suggest").innerHTML = [...new Set(RECIPES.flatMap(r=>r.ing))].sort().map(i=>`<option value="${esc(i)}">`).join("");
+
+/* ---------- Find ---------- */
+function renderFilters(){
+  $("filters").innerHTML = FILTERS.map(([k,l])=>`<span class="chip ${filters.has(k)?'sel':'pick'}" data-f="${k}">${l}</span>`).join("");
+}
+$("filters").addEventListener("click", e => {
+  const c=e.target.closest("[data-f]"); if(!c) return;
+  filters.has(c.dataset.f) ? filters.delete(c.dataset.f) : filters.add(c.dataset.f);
+  renderFilters(); renderFind();
+});
+function matchesFilters(r){
+  for(const f of filters){
+    if(f==="quick"){ if(!(r.tags.includes("quick") || r.min<=20)) return false; }
+    else if(!r.tags.includes(f)) return false;
+  }
+  return true;
+}
+function liveLinks(q){
+  const e = encodeURIComponent(q);
+  return `<a href="https://www.google.com/search?q=${e}" target="_blank" rel="noopener">🌐 Web</a>
+          <a href="https://www.youtube.com/results?search_query=${e}" target="_blank" rel="noopener">▶️ YouTube</a>
+          <a href="https://www.tiktok.com/search?q=${e}" target="_blank" rel="noopener">🎵 TikTok</a>`;
+}
+function recipeCard(r, mode){
+  const a = analyze(r);
+  const full = a.miss.length===0;
+  const saved = S.saved.includes(r.id);
+  return `<div class="card recipe">
+    <div class="emoji">${r.e}</div>
+    <div class="rbody">
+      <div class="rtitle"><h3>${esc(r.t)}</h3>
+        <span class="pill ${full?'full':'part'}">${full?'✓ You have it all':a.miss.length+' missing'}</span></div>
+      <div class="meta">${r.min} min · ${r.type==="Video"?"📹 Video recipe":"📄 Website recipe"} · ${r.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+      <div class="bar"><i style="width:${a.pct}%"></i></div>
+      ${a.have.length?`<div class="have">✓ Have: ${a.have.map(esc).join(", ")}</div>`:""}
+      ${a.miss.length?`<div class="miss">✗ Missing: ${a.miss.map(esc).join(", ")}</div>`:""}
+      <div class="links">
+        <button class="btn ${saved?'ghost':''}" data-save="${r.id}">${saved?(mode==="saved"?"Remove":"✓ Saved"):"♡ Save recipe"}</button>
+        ${liveLinks(r.t+" recipe")}
+      </div>
+    </div></div>`;
+}
+function renderFind(){
+  renderFilters();
+  const list = RECIPES.filter(matchesFilters).map(r=>({r,a:analyze(r)}))
+    .sort((x,y)=> y.a.pct-x.a.pct || x.a.miss.length-y.a.miss.length || x.r.min-y.r.min);
+  const f = [...filters].map(k=>FILTERS.find(x=>x[0]===k)[1].replace(/^\S+\s/,"")).join(", ");
+  $("searchLine").textContent = S.pantry.length
+    ? `${list.length} recipe${list.length===1?"":"s"} · matched to ${S.pantry.length} pantry item${S.pantry.length===1?"":"s"}`
+    : "Your pantry is empty — add items in step 1 for better matches.";
+  const q = [...S.pantry.slice(0,3), ...[...filters].map(k=>k==="quick"?"quick":k==="veg"?"vegetarian":k==="protein"?"high protein":k), "recipe"].join(" ");
+  $("liveSearch").innerHTML = S.pantry.length || filters.size
+    ? `<span class="status" style="margin:0 4px 0 0">Search online for “${esc(q)}”:</span>`+liveLinks(q) : "";
+  $("results").innerHTML = list.length ? list.map(x=>recipeCard(x.r,"find")).join("")
+    : `<div class="card empty">No recipes match those filters. Try removing one.</div>`;
+}
+$("results").addEventListener("click", saveHandler);
+
+/* ---------- Saved ---------- */
+function saveHandler(e){
+  const b=e.target.closest("[data-save]"); if(!b) return;
+  const id=+b.dataset.save;
+  if(S.saved.includes(id)){ S.saved=S.saved.filter(x=>x!==id); toast("Removed from saved"); }
+  else { S.saved.push(id); toast("Recipe saved ♡"); }
+  persist(); updateBadge();
+  document.getElementById("find").classList.contains("on") ? renderFind() : renderSaved();
+}
+function renderSaved(){
+  const recs = S.saved.map(id=>RECIPES.find(r=>r.id===id)).filter(Boolean);
+  $("savedList").innerHTML = recs.length ? recs.map(r=>recipeCard(r,"saved")).join("")
+    : `<div class="empty">No saved recipes yet. Tap “♡ Save recipe” on the Find tab.</div>`;
+  // shopping list
+  const need = {};
+  recs.forEach(r => analyze(r).miss.forEach(i => { (need[i] ||= []).push(r.t); }));
+  const items = Object.keys(need).sort();
+  $("shopList").innerHTML = items.length
+    ? items.map(i=>`<li><input type="checkbox" data-buy="${esc(i)}" id="b_${esc(i)}"><label for="b_${esc(i)}">${esc(cap(i))}</label><span class="src">${need[i].length} recipe${need[i].length>1?"s":""}</span></li>`).join("")
+    : `<li class="empty" style="display:block">${recs.length?"🎉 You have everything for all your saved recipes!":"Save a recipe to build your shopping list."}</li>`;
+}
+$("savedList").addEventListener("click", saveHandler);
+$("shopList").addEventListener("change", e => {
+  const c=e.target.closest("[data-buy]"); if(!c || !c.checked) return;
+  const item=c.dataset.buy;
+  if(!S.pantry.some(p=>norm(p)===norm(item))) S.pantry.push(item);
+  draft=[...S.pantry]; persist(); renderPantry();
+  toast(`${cap(item)} added to pantry`);
+  setTimeout(renderSaved, 350);
+});
+function updateBadge(){ $("savedCount").textContent = S.saved.length; }
+
+/* ---------- Init ---------- */
+renderPantry(); renderFilters(); updateBadge();
+</script>
+</body>
+</html>
